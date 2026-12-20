@@ -3,7 +3,7 @@ name: x
 description: >-
   Read tweets from X (Twitter) from any project — search by query or operator (from:,
   min_faves:, since:), pull a user's timeline, or fetch a tweet by id/URL. Two backends:
-  TwitterAPI.io (clean JSON, tiny per-read cost) and a logged-in browser session via
+  A configurable read API and a logged-in browser session via
   agent-browser (no key, no cost). Use when asked to "read tweets", "search X/Twitter", "what is
   <handle> tweeting", "get this tweet", "check X for <topic>", or when an x.com/twitter.com
   status URL appears. Read-only.
@@ -14,12 +14,13 @@ description: >-
 
 Standalone tweet reader for any project. Two backends behind one CLI:
 
-- **API** (default) — [TwitterAPI.io](https://twitterapi.io), third-party read API.
-  Clean structured JSON, a fraction of a cent per read, needs a key. Same
-  provider `social-arb` uses (`lib/social_arb/sources/x.ex`).
+- **API** (default) — TwitterAPI.io has shut down. For paid reads, set
+  `X_READ_PROVIDER=blipbird` and `BLIPBIRD_API_KEY`. Search and timeline
+  commands can fetch several pages. Usage includes posts beyond the local
+  limit. Supply at most 100 IDs per `tweet` call.
 - **Browser** (`--browser`) — drives a real logged-in X session via
   `agent-browser` using saved cookies. No key, no per-read cost. Use it when the
-  API key is out of credits (it currently is), or for reads the API doesn't cover.
+  API key is out of credits, or for reads the API doesn't cover.
 
 ## Commands
 
@@ -47,7 +48,7 @@ python3 ~/.claude/skills/x/x.py tweet  <id|url> [<id|url> ...] [--json|--raw]   
 
 ### API key (for the default backend)
 
-Resolved in order (first hit wins):
+With no provider selected the script keeps the old TwitterAPI.io route. Only that route uses these key sources, in order:
 
 1. `$TWITTERAPI_KEY`
 2. `~/.config/x-skill/key` (chmod 600)

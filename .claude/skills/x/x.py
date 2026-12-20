@@ -3,13 +3,13 @@
 x: read tweets from X (Twitter) from any project.
 
 Two backends:
-  - API (default): TwitterAPI.io, third-party read API. Clean JSON, costs a
-    fraction of a cent per read, needs a key. Same provider social-arb uses.
+  - API (default): Set X_READ_PROVIDER=blipbird and BLIPBIRD_API_KEY for
+    paid reads. The original TwitterAPI.io endpoint is discontinued.
   - Browser (--browser): drives a real logged-in X session via agent-browser
     using saved cookies. No API key, no per-read cost. Use this when the API
     key is out of credits, or for reads the API doesn't cover.
 
-API key resolution order (first hit wins):
+Legacy API key resolution order (first hit wins):
   1. $TWITTERAPI_KEY
   2. ~/.config/x-skill/key            (chmod 600; dedicated to this skill)
   3. ~/git/social-arb/.env            (TWITTERAPI_KEY=...; current source of truth)
@@ -99,11 +99,29 @@ def resolve_key() -> str:
 
 # --- API backend ------------------------------------------------------------
 
-def api_get(path: str, params: dict[str, str], key: str) -> dict:
-    url = f"{BASE_URL}{path}?{urllib.parse.urlencode(params)}"
+def api_connection() -> tuple[str, str]:
+    provider = os.getenv("X_READ_PROVIDER", "twitterapi")
+    if provider == "twitterapi":
+        return BASE_URL, resolve_key()
+    if provider != "blipbird":
+        sys.exit("X_READ_PROVIDER must be twitterapi or blipbird")
+    key = os.getenv("BLIPBIRD_API_KEY", "").strip()
+    if not key:
+        sys.exit("Set BLIPBIRD_API_KEY for Blipbird reads")
+    return "https://api.blipbird.com", key
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def api_get(path: str, params: dict[str, str]) -> dict:
+    origin, key = api_connection()
+    url = f"{origin}{path}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"X-API-Key": key})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as resp:
             body = json.loads(resp.read().decode())
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")
@@ -117,7 +135,7 @@ def api_get(path: str, params: dict[str, str], key: str) -> dict:
     return body
 
 
-def paginate(path: str, base_params: dict[str, str], limit: int, key: str) -> list[dict]:
+def paginate(path: str, base_params: dict[str, str], limit: int) -> list[dict]:
     tweets: list[dict] = []
     cursor = ""
     pages = 0
@@ -125,8 +143,9 @@ def paginate(path: str, base_params: dict[str, str], limit: int, key: str) -> li
         params = dict(base_params)
         if cursor:
             params["cursor"] = cursor
-        body = api_get(path, params, key)
-        batch = body.get("tweets") or []
+        body = api_get(path, params)
+        payload = (body.get("data") or body) if path == "/twitter/user/last_tweets" else body
+        batch = payload.get("tweets") or []
         tweets.extend(batch)
         pages += 1
         if not batch or not body.get("has_next_page") or not body.get("next_cursor"):
@@ -300,7 +319,7 @@ def cmd_search(args: argparse.Namespace) -> None:
         emit(raw, [normalize_browse(t) for t in raw], args)
         return
     params = {"query": args.query, "queryType": "Top" if args.top else "Latest"}
-    raw = paginate("/twitter/tweet/advanced_search", params, args.limit, resolve_key())
+    raw = paginate("/twitter/tweet/advanced_search", params, args.limit)
     emit(raw, [normalize_api(t) for t in raw], args)
 
 
@@ -314,13 +333,15 @@ def cmd_user(args: argparse.Namespace) -> None:
         emit(raw, [normalize_browse(t) for t in raw], args)
         return
     params = {"userName": handle, "includeReplies": "true" if args.replies else "false"}
-    raw = paginate("/twitter/user/last_tweets", params, args.limit, resolve_key())
+    raw = paginate("/twitter/user/last_tweets", params, args.limit)
     emit(raw, [normalize_api(t) for t in raw], args)
 
 
 def cmd_tweet(args: argparse.Namespace) -> None:
+    if os.getenv("X_READ_PROVIDER") == "blipbird" and len(args.refs) > 100:
+        sys.exit("Blipbird accepts up to 100 tweet IDs per call")
     ids = ",".join(extract_id(tok) for tok in args.refs)
-    body = api_get("/twitter/tweets", {"tweet_ids": ids}, resolve_key())
+    body = api_get("/twitter/tweets", {"tweet_ids": ids})
     raw = body.get("tweets") or []
     emit(raw, [normalize_api(t) for t in raw], args)
 
