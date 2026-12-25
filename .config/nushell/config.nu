@@ -75,7 +75,13 @@ mkdir $vendor
     if (which $integration.bin | is-empty) {
         rm --force --permanent $target
     } else {
-        run-external $integration.bin ...$integration.args | save --force $target
+        # One broken tool must not stop the rest of this file: report it and keep the last good copy.
+        let out = do { run-external $integration.bin ...$integration.args } | complete
+        if $out.exit_code == 0 {
+            $out.stdout | save --force $target
+        } else {
+            print --stderr $"config.nu: ($integration.bin) init failed, keeping the previous ($integration.file): ($out.stderr | str trim)"
+        }
     }
 }
 | ignore
