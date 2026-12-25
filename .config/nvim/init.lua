@@ -1,6 +1,10 @@
 -- Neovim Configuration
 -- Using vim.pack.add() (built-in plugin manager) and vim.lsp.config()
 
+if vim.g.neorex then
+    vim.g.neorex_config = { ui = { select = "rex", input = "rex" } }
+end
+
 -- Load core configuration modules
 require("config.settings") -- Vim options and settings
 require("config.keymaps")  -- Keybindings
@@ -13,9 +17,6 @@ require("config.lsp")      -- LSP configuration
 
 -- Register and load plugins
 vim.pack.add({
-    -- Start time
-    "https://github.com/dstein64/vim-startuptime",
-
     -- Dependencies
     "https://github.com/nvim-lua/plenary.nvim",
     "https://github.com/rafamadriz/friendly-snippets",
@@ -23,7 +24,7 @@ vim.pack.add({
     -- Core plugins
     "https://github.com/nvim-telescope/telescope.nvim",
     "https://github.com/nvim-telescope/telescope-fzf-native.nvim",
-    "https://github.com/nvim-treesitter/nvim-treesitter",
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
     "https://github.com/stevearc/oil.nvim",
 
     -- Git integration
@@ -35,32 +36,17 @@ vim.pack.add({
     "https://github.com/folke/trouble.nvim",
     "https://github.com/kitlangton/navi.nvim",
 
-    -- Theme
-    "https://github.com/vague-theme/vague.nvim",
-
     -- All in one
     "https://github.com/nvim-mini/mini.nvim.git",
 
     -- autocomplete
-    "https://github.com/saghen/blink.cmp",
-    "https://github.com/saghen/blink.compat",
+    { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
 
-    -- AI
-    "https://github.com/supermaven-inc/supermaven-nvim",
-    "https://github.com/ThePrimeagen/99",
-
-    -- Diff & PR review
-    "https://github.com/sindrets/diffview.nvim",
+    -- Git review
     "https://github.com/esmuellert/codediff.nvim",
-    "https://github.com/pwntester/octo.nvim",
     "https://github.com/nvim-tree/nvim-web-devicons",
 
-    -- jj diff editor
-    "https://github.com/MunifTanjim/nui.nvim",
-    "https://github.com/julienvincent/hunk.nvim",
-
     -- Markdown
-    "https://github.com/iamcco/markdown-preview.nvim",
     "https://github.com/MeanderingProgrammer/render-markdown.nvim",
 }, { load = true })
 
@@ -102,13 +88,13 @@ local telescope = require('telescope')
 telescope.setup {
     pickers = {
         find_files = {
-            find_command = { 'rg', '--files', '--hidden', '--no-ignore', '--sortr=modified', '--glob', '!.git', '--glob', '!.jj', '--glob', '!node_modules' },
+            find_command = { 'rg', '--files', '--hidden', '--no-ignore', '--sortr=modified', '--glob', '!.git', '--glob', '!node_modules' },
         },
         live_grep = {
-            additional_args = { '--hidden', '--no-ignore', '--glob', '!.git', '--glob', '!.jj', '--glob', '!node_modules' },
+            additional_args = { '--hidden', '--no-ignore', '--glob', '!.git', '--glob', '!node_modules' },
         },
         grep_string = {
-            additional_args = { '--hidden', '--no-ignore', '--glob', '!.git', '--glob', '!.jj', '--glob', '!node_modules' },
+            additional_args = { '--hidden', '--no-ignore', '--glob', '!.git', '--glob', '!node_modules' },
         },
     },
     defaults = {
@@ -203,56 +189,49 @@ require('gitsigns').setup {
     end
 }
 
--- Harpoon 2
--- local harpoon = require("harpoon")
--- harpoon:setup()
---
--- vim.keymap.set("n", "<leader>a", function() harpoon:list():add() end, { desc = "Harpoon: Add file" })
--- vim.keymap.set("n", "<C-e>", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end,
---     { desc = "Harpoon: Toggle menu" })
--- vim.keymap.set("n", "<C-h>", function() harpoon:list():select(1) end, { desc = "Harpoon: File 1" })
--- vim.keymap.set("n", "<C-t>", function() harpoon:list():select(2) end, { desc = "Harpoon: File 2" })
--- vim.keymap.set("n", "<C-n>", function() harpoon:list():select(3) end, { desc = "Harpoon: File 3" })
--- vim.keymap.set("n", "<C-s>", function() harpoon:list():select(4) end, { desc = "Harpoon: File 4" })
-
 -- Undotree (old-style plugin, no setup needed)
 vim.keymap.set("n", "<leader>u", vim.cmd.UndotreeToggle, { desc = "Toggle Undotree" })
 
 -- Trouble
-local trouble_loaded = false
-vim.keymap.set("n", "<leader>tt", function()
-    if not trouble_loaded then
-        require('trouble').setup({
-            focus = true,
-            indent_guides = true,
-            follow = true,
-            auto_refresh = true,
-            auto_close = false,
-            use_diagnostic_signs = true,
-        })
-        trouble_loaded = true
+local trouble = require("trouble")
+trouble.setup({ focus = true })
+
+vim.keymap.set("n", "<leader>ts", function()
+    if vim.bo.filetype == "oil" or vim.bo.buftype ~= "" then
+        vim.api.nvim_echo({ { "Open a source file to see its symbols." } }, false, {})
+        return
     end
-    require('trouble').toggle({ mode = "diagnostics" })
+
+    if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/documentSymbol" }) == 0 then
+        vim.api.nvim_echo({ { "No language server with document symbols attached to this file." } }, false, {})
+        return
+    end
+
+    trouble.toggle({ mode = "symbols", focus = false })
+end, { desc = "Document symbols" })
+
+vim.keymap.set("n", "<leader>tt", function()
+    trouble.toggle({ mode = "diagnostics" })
 end, { desc = "Toggle Trouble Diagnostics" })
 
 vim.keymap.set("n", "<leader>tT", function()
-    require('trouble').toggle({
+    trouble.toggle({
         mode = "diagnostics",
         filter = { buf = vim.api.nvim_get_current_buf() },
     })
 end, { desc = "Toggle Trouble (buffer)" })
 
 vim.keymap.set("n", "[t", function()
-    if require("trouble").is_open() then
-        require("trouble").prev({ skip_groups = true, jump = true })
+    if trouble.is_open() then
+        trouble.prev({ skip_groups = true, jump = true })
     else
         vim.cmd.cprev()
     end
 end, { desc = "Previous trouble/quickfix item" })
 
 vim.keymap.set("n", "]t", function()
-    if require("trouble").is_open() then
-        require("trouble").next({ skip_groups = true, jump = true })
+    if trouble.is_open() then
+        trouble.next({ skip_groups = true, jump = true })
     else
         vim.cmd.cnext()
     end
@@ -272,17 +251,9 @@ require('blink.cmp').setup({
 require("mini.pairs").setup()
 require("mini.ai").setup()
 require("mini.surround").setup()
-require("mini.diff").setup()
 
 -- Theme
-require("vague").setup({
-    transparent = true,
-})
-vim.cmd("colorscheme vague")
-
--- Markdown Preview (browser-based)
-vim.g.mkdp_auto_close = 1
-vim.g.mkdp_theme = "dark"
+vim.cmd.colorscheme("bloombilt")
 
 -- Render Markdown (in-buffer rendering)
 require('render-markdown').setup({
@@ -299,54 +270,11 @@ require('render-markdown').setup({
     latex = { enabled = false },
 })
 
-
--- Supermaven (inline completions)
-require("supermaven-nvim").setup({
-    keymaps = {
-        accept_suggestion = "<Tab>",
-        clear_suggestion = "<C-]>",
-        accept_word = "<C-j>",
-    },
-    log_level = "off",
-})
-
--- 99 (AI agent)
-local _99 = require("99")
-local cwd = vim.uv.cwd()
-local basename = vim.fs.basename(cwd)
-_99.setup({
-    model = "anthropic/claude-sonnet-4-6",
-    logger = {
-        level = _99.DEBUG,
-        path = "/tmp/" .. basename .. ".99.debug",
-        print_on_error = true,
-    },
-    md_files = {
-        "AGENT.md",
-        "CLAUDE.md",
-    },
-    completion = {
-        source = "blink",
-    },
-})
-
-vim.keymap.set("v", "<leader>9v", function() _99.visual() end, { desc = "99: visual replace" })
-vim.keymap.set("n", "<leader>9x", function() _99.stop_all_requests() end, { desc = "99: stop all requests" })
-vim.keymap.set("n", "<leader>9s", function() _99.search() end, { desc = "99: search" })
-
 vim.opt.number = true
 vim.opt.relativenumber = true
+-- $SHELL is nu; :!, system() and plugins expect POSIX
+vim.opt.shell = "/bin/sh"
 
--- Diffview
-require("diffview").setup({
-    use_icons = true,
-})
-vim.keymap.set("n", "<leader>dv", "<cmd>DiffviewOpen<CR>", { desc = "Diffview: open" })
-vim.keymap.set("n", "<leader>dc", "<cmd>DiffviewClose<CR>", { desc = "Diffview: close" })
-vim.keymap.set("n", "<leader>dh", "<cmd>DiffviewFileHistory %<CR>", { desc = "Diffview: file history" })
-vim.keymap.set("n", "<leader>db", "<cmd>DiffviewFileHistory<CR>", { desc = "Diffview: branch history" })
-
--- CodeDiff: live review of agent changes. Keep repository mutations in jj.
 require("codediff").setup({
     keymaps = {
         view = {
@@ -363,27 +291,13 @@ require("codediff").setup({
     },
 })
 vim.keymap.set("n", "<leader>dd", "<cmd>CodeDiff<CR>", { desc = "CodeDiff: review changes" })
+vim.keymap.set("n", "<leader>dh", "<cmd>CodeDiff history %<CR>", { desc = "CodeDiff: file history" })
 
 -- Guided source tours
 vim.keymap.set("n", "<leader>nn", "<cmd>NaviNext<CR>", { desc = "Navi: next stop" })
 vim.keymap.set("n", "<leader>np", "<cmd>NaviPrev<CR>", { desc = "Navi: previous stop" })
 vim.keymap.set("n", "<leader>nc", "<cmd>NaviClear<CR>", { desc = "Navi: clear tour" })
 
--- Octo (GitHub PR review)
-require("octo").setup({
-    picker = "telescope",
-    enable_builtin = true,
-    use_local_fs = true,
-    reviews = {
-        auto_show_threads = true,
-    },
-})
-vim.keymap.set("n", "<leader>op", "<cmd>Octo pr list<CR>", { desc = "Octo: list PRs" })
-vim.keymap.set("n", "<leader>oi", "<cmd>Octo issue list<CR>", { desc = "Octo: list issues" })
-vim.keymap.set("n", "<leader>os", "<cmd>Octo search<CR>", { desc = "Octo: search" })
-
--- Hunk.nvim (jj diff editor)
-require("hunk").setup()
 -- Notes
 --
 -- Update all plugins: :lua vim.pack.update()

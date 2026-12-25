@@ -2,9 +2,9 @@
 description: Remove AI code slop from the current branch
 ---
 
-Check the diff of the current branch against trunk, and remove all AI generated slop introduced in this branch.
+Check the diff of the current branch against the default branch, and remove all AI generated slop introduced in this branch.
 
-Getting the diff: if `.jj/` exists, load the jj-vcs skill and diff against `trunk()`. Otherwise use read-only git: diff against the merge-base with the default branch (`origin/HEAD`, falling back to `main`/`master`/`dev`, whichever exists).
+Getting the diff: use read-only git and diff against the merge-base with the default branch (`origin/HEAD`, falling back to `main`/`master`/`dev`, whichever exists).
 
 Slop includes:
 

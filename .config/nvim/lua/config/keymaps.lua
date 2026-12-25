@@ -99,6 +99,39 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     end,
 })
 
+local function copy_file_reference(absolute)
+    local path = vim.api.nvim_buf_get_name(0)
+    if path == "" or vim.bo.buftype ~= "" or vim.bo.filetype == "oil" then
+        vim.notify("Open a file before copying a reference.", vim.log.levels.WARN)
+        return
+    end
+
+    if not absolute then
+        local root = vim.fs.root(0, ".git")
+        path = root and vim.fs.relpath(root, path) or path
+    end
+
+    local line = vim.fn.line(".")
+    local anchor = vim.fn.mode():match("^[vV\22]") and vim.fn.line("v") or line
+    local first, last = math.min(line, anchor), math.max(line, anchor)
+    local reference = ("%s#L%d"):format(path, first)
+    if last > first then
+        reference = ("%s-L%d"):format(reference, last)
+    end
+
+    vim.fn.setreg("+", reference)
+    vim.notify("Copied " .. reference)
+end
+
+vim.keymap.set({ "n", "x" }, "<leader>yf", function()
+    copy_file_reference(false)
+end, { desc = "Copy repo-relative file reference" })
+vim.keymap.set({ "n", "x" }, "<leader>yp", function()
+    copy_file_reference(true)
+end, { desc = "Copy absolute file reference" })
+
+vim.keymap.set("n", "ZR", "<cmd>restart<CR>", { desc = "Restart Neovim and restore session" })
+
 -- Git merge conflict resolution
 vim.keymap.set("n", "gu", "<cmd>diffget //2<CR>", { desc = "Get left side (ours) in merge" })
 vim.keymap.set("n", "gh", "<cmd>diffget //3<CR>", { desc = "Get right side (theirs) in merge" })

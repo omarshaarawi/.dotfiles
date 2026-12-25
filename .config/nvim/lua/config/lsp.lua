@@ -9,7 +9,6 @@
 local servers = {
     'bashls',
     'cssls',
-    'docker_compose_language_service',
     'dockerls',
     'elixirls',
     'emmet_language_server',
@@ -27,6 +26,20 @@ local servers = {
     'zls',
     'swiftls',
 }
+
+vim.filetype.add({
+    extension = { gotmpl = "gotmpl" },
+    filename = {
+        ["compose.yaml"] = "yaml.docker-compose",
+        ["compose.yml"] = "yaml.docker-compose",
+        ["docker-compose.yaml"] = "yaml.docker-compose",
+        ["docker-compose.yml"] = "yaml.docker-compose",
+    },
+})
+
+if vim.fn.executable("docker-compose-langserver") == 1 then
+    table.insert(servers, "docker_compose_language_service")
+end
 
 -- Enable each LSP server
 for _, server in ipairs(servers) do

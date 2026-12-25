@@ -1,112 +1,70 @@
 {
   "plugins": {
-    "99": {
-      "rev": "ec9872f",
-      "src": "https://github.com/ThePrimeagen/99"
-    },
     "blink.cmp": {
-      "rev": "b19413d",
-      "src": "https://github.com/saghen/blink.cmp"
-    },
-    "blink.compat": {
-      "rev": "1454f14",
-      "src": "https://github.com/saghen/blink.compat"
+      "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
+      "src": "https://github.com/saghen/blink.cmp",
+      "version": "1.0.0 - 2.0.0"
     },
     "codediff.nvim": {
-      "rev": "09d9ebe",
+      "rev": "5e9cbc13c5b542813a43217cb2d8d4cd30854899",
       "src": "https://github.com/esmuellert/codediff.nvim"
     },
-    "diffview.nvim": {
-      "rev": "4516612",
-      "src": "https://github.com/sindrets/diffview.nvim"
-    },
     "friendly-snippets": {
-      "rev": "572f566",
+      "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
       "src": "https://github.com/rafamadriz/friendly-snippets"
     },
     "gitsigns.nvim": {
-      "rev": "abf82a6",
+      "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
-    "harpoon": {
-      "rev": "1bc17e3",
-      "src": "https://github.com/ThePrimeagen/harpoon"
-    },
-    "hunk.nvim": {
-      "rev": "2478a69",
-      "src": "https://github.com/julienvincent/hunk.nvim"
-    },
-    "markdown-preview.nvim": {
-      "rev": "a923f5f",
-      "src": "https://github.com/iamcco/markdown-preview.nvim"
-    },
     "mini.nvim": {
-      "rev": "c163117",
+      "rev": "e94284c2a9f0aeda0b3f84c2f60b34b871e07ac7",
       "src": "https://github.com/nvim-mini/mini.nvim.git"
     },
     "navi.nvim": {
-      "rev": "690195c",
+      "rev": "690195cca497513e70f9a67b108807cfd6263e4c",
       "src": "https://github.com/kitlangton/navi.nvim"
     },
-    "nui.nvim": {
-      "rev": "de74099",
-      "src": "https://github.com/MunifTanjim/nui.nvim"
-    },
     "nvim-treesitter": {
-      "rev": "ec034813",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter"
+      "rev": "7691d6af4e970f33c80369e25bd151c62b21d04d",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
+      "version": "'main'"
     },
     "nvim-web-devicons": {
-      "rev": "d746254",
+      "rev": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
-    "octo.nvim": {
-      "rev": "42e547c",
-      "src": "https://github.com/pwntester/octo.nvim"
-    },
     "oil.nvim": {
-      "rev": "f55b25e",
+      "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
       "src": "https://github.com/stevearc/oil.nvim"
     },
     "plenary.nvim": {
-      "rev": "b9fd522",
+      "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "render-markdown.nvim": {
-      "rev": "1c95813",
+      "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
-    "supermaven-nvim": {
-      "rev": "07d20fc",
-      "src": "https://github.com/supermaven-inc/supermaven-nvim"
-    },
     "telescope-fzf-native.nvim": {
-      "rev": "6fea601",
+      "rev": "b25b749b9db64d375d782094e2b9dce53ad53a40",
       "src": "https://github.com/nvim-telescope/telescope-fzf-native.nvim"
     },
     "telescope.nvim": {
-      "rev": "0d8b6ea",
+      "rev": "1e1bab730218eaf97fce743be3f56e51075928ac",
       "src": "https://github.com/nvim-telescope/telescope.nvim"
     },
     "trouble.nvim": {
-      "rev": "bd67efe",
+      "rev": "2013559c707ee997a205b29fb21cdde058bb9ad7",
       "src": "https://github.com/folke/trouble.nvim"
     },
     "undotree": {
-      "rev": "178d19e",
+      "rev": "6fa6b57cda8459e1e4b2ca34df702f55242f4e4d",
       "src": "https://github.com/mbbill/undotree"
     },
-    "vague.nvim": {
-      "rev": "fcc2835",
-      "src": "https://github.com/vague-theme/vague.nvim"
-    },
     "vim-fugitive": {
-      "rev": "61b51c0",
+      "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
       "src": "https://github.com/tpope/vim-fugitive"
-    },
-    "vim-startuptime": {
-      "rev": "b6f0d93",
-      "src": "https://github.com/dstein64/vim-startuptime"
     }
   }
 }
