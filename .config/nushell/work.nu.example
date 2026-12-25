@@ -3,10 +3,6 @@
 
 $env.PATH = $env.PATH | prepend /usr/local/sbin
 
-def --wrapped ghe [...args] {
-    with-env { GH_HOST: git.target.com } { ^gh ...$args }
-}
-
 # Atlassian and Datadog MCP tokens for pi-mcp-adapter, read from OpenCode's auth store.
 let mcp_auth = $nu.home-dir | path join .local share opencode mcp-auth.json
 if ($mcp_auth | path exists) {

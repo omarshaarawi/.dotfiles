@@ -2,8 +2,6 @@
 # instead of putting the personal email on work.
 [includeIf "gitdir:/Users/Shaarawi/"]
     path = .gitconfig-personal
-[includeIf "gitdir:/Users/Z0044BF/"]
-    path = .gitconfig-work
 [includeIf "gitdir:/home/shaarawi/"]
     path = .gitconfig-personal
 [core]

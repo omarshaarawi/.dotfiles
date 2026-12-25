@@ -28,7 +28,7 @@ non-zero so you can compare the two. It also removes links to files the repo has
 | `.config/nvim` | See its [README](.config/nvim/README.md). Reviewing diffs: [PR_REVIEW_FLOW.md](PR_REVIEW_FLOW.md) |
 | `.config/ghostty` | Rex reads this file too, so it stays even where Ghostty isn't installed |
 | `.config/starship` | Prompt |
-| `.gitconfig` | Aliases, `gh` as the credential helper. Identity comes from `.gitconfig-personal` or `.gitconfig-work`, chosen by home directory |
+| `.gitconfig` | Aliases, `gh` as the credential helper. Identity is chosen by home directory, `.gitconfig-personal` for the ones listed |
 | `.claude/skills-work` | Work skills, encrypted |
 | `.claude/commands` | Global slash commands. Add a `.md` file and rerun `just link` |
 | `.claude/statusline-command.sh` | Claude Code status line |
@@ -47,8 +47,9 @@ just set-work   # creates .config/nushell/work.nu from the example (gitignored)
 just link       # also decrypts the work skills
 ```
 
-If the home directory isn't listed in `.gitconfig`, add an `includeIf` for it. Until then git
-refuses to commit there. After editing a work skill, run `just encrypt-work <name>` and commit the
+Work has no git identity in the repo yet. If the home directory isn't listed in `.gitconfig`, git
+refuses to commit until you add an `includeIf` for it that points at a file with the work name and
+email. After editing a work skill, run `just encrypt-work <name>` and commit the
 result. `just decrypt-work <name>` replaces the local copy with the repo's.
 
 ## Nushell

@@ -2,7 +2,7 @@ dotfiles := env("HOME") / ".dotfiles"
 
 # Everything the repo owns, by its path under $HOME. link, unlink and check all read this list.
 # Slash commands in .claude/commands/ are linked one by one, so machine-local ones can sit beside them.
-paths := ".gitconfig .gitconfig-personal .gitconfig-work .gitattributes .scripts .config/ghostty .config/nushell .config/nvim .config/starship .claude/statusline-command.sh"
+paths := ".gitconfig .gitconfig-personal .gitattributes .scripts .config/ghostty .config/nushell .config/nvim .config/starship .claude/statusline-command.sh"
 
 # Work skills, committed only as age-encrypted tarballs because this repo is public. On a work
 # machine (~/.is_work_machine, see set-work) they are decrypted into ~/.claude/skills.
