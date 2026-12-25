@@ -1,6 +1,6 @@
 # dotfiles
 
-Shell, editor, terminal and git config for the MacBook and the Linux dev box.
+Shell, editor, terminal and git config for personal and work machines, on macOS and Linux.
 
 ## Install
 
@@ -28,7 +28,8 @@ non-zero so you can compare the two. It also removes links to files the repo has
 | `.config/nvim` | See its [README](.config/nvim/README.md). Reviewing diffs: [PR_REVIEW_FLOW.md](PR_REVIEW_FLOW.md) |
 | `.config/ghostty` | Rex reads this file too, so it stays even where Ghostty isn't installed |
 | `.config/starship` | Prompt |
-| `.gitconfig` | Identity, aliases, `gh` as the credential helper |
+| `.gitconfig` | Aliases, `gh` as the credential helper. Identity comes from `.gitconfig-personal` or `.gitconfig-work`, chosen by home directory |
+| `.claude/skills-work` | Work skills, encrypted |
 | `.claude/commands` | Global slash commands. Add a `.md` file and rerun `just link` |
 | `.claude/statusline-command.sh` | Claude Code status line |
 | `.scripts/browse-box.sh` | Sets up the dev box's always-on browser |
@@ -36,6 +37,19 @@ non-zero so you can compare the two. It also removes links to files the repo has
 
 Agent skills, `CLAUDE.md` and `AGENTS.md` live in the private `skills` repo and are synced by
 Skillshare. Claude's `settings.json` is a separate file on each machine and isn't tracked.
+
+## Work machines
+
+Restore the age key from 1Password to `~/.config/age/dotfiles-work.txt`, then:
+
+```bash
+just set-work   # creates .config/nushell/work.nu from the example (gitignored)
+just link       # also decrypts the work skills
+```
+
+If the home directory isn't listed in `.gitconfig`, add an `includeIf` for it. Until then git
+refuses to commit there. After editing a work skill, run `just encrypt-work <name>` and commit the
+result. `just decrypt-work <name>` replaces the local copy with the repo's.
 
 ## Nushell
 
@@ -47,6 +61,7 @@ outside the repo, in nu's data directory.
   provide on macOS. On Linux it starts from `~/.profile`.
 - `config.nu` holds settings, keybindings and commands. It regenerates the starship, zoxide, mise
   and carapace integrations on every start.
+- `personal.nu` or `work.nu` is sourced last, depending on `~/.is_work_machine`.
 - Agents run commands through zsh or bash, not nu. Their environment comes from `~/.zshenv`,
   `~/.zprofile` and `~/.profile`, which are local to each machine.
 

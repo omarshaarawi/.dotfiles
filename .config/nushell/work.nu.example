@@ -1,0 +1,22 @@
+# Work machine config, sourced instead of personal.nu when ~/.is_work_machine exists.
+# `just set-work` copies this to work.nu (gitignored).
+
+$env.PATH = $env.PATH | prepend /usr/local/sbin
+
+def --wrapped ghe [...args] {
+    with-env { GH_HOST: git.target.com } { ^gh ...$args }
+}
+
+# Atlassian and Datadog MCP tokens for pi-mcp-adapter, read from OpenCode's auth store.
+let mcp_auth = $nu.home-dir | path join .local share opencode mcp-auth.json
+if ($mcp_auth | path exists) {
+    let auth = open $mcp_auth
+    {
+        ATLASSIAN_MCP_TOKEN: $auth.atlassian?.tokens?.accessToken?
+        DATADOG_MCP_TOKEN: $auth.datadog?.tokens?.accessToken?
+    }
+    | items {|var, token| if $token != null { {$var: $"Bearer ($token)"} } }
+    | compact
+    | reduce --fold {} {|kv, acc| $acc | merge $kv }
+    | load-env
+}

@@ -117,10 +117,6 @@ def tmp [ext: string = "txt"] {
     rm --permanent $file
 }
 
-def --wrapped claude-work [...args] {
-    with-env { CLAUDE_CONFIG_DIR: ($nu.home-dir | path join .claude-bloombilt) } { ^claude ...$args }
-}
-
 # Run claude with the terminal title pinned to "<dir>: <args>" (claude rewrites it otherwise).
 def --wrapped cly [...args] {
     let dir = $env.PWD | path basename
@@ -133,6 +129,16 @@ def --wrapped cly [...args] {
         set-title $dir
     }
 }
+
+# Not $nu.default-config-dir: on macOS the login shell has no XDG_CONFIG_HOME, so that
+# points at ~/Library/Application Support/nushell, which only holds links to env.nu and config.nu.
+const nu_dir = $nu.home-dir | path join .config nushell
+const machine_file = if ($nu.home-dir | path join .is_work_machine | path exists) {
+    $nu_dir | path join work.nu
+} else {
+    $nu_dir | path join personal.nu
+}
+source (if ($machine_file | path exists) { $machine_file })
 
 const hindsight_nu = $nu.home-dir | path join git hindsight shell hindsight.nu
 source (if ($hindsight_nu | path exists) { $hindsight_nu })

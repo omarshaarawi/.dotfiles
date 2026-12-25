@@ -6,3 +6,7 @@ __pycache__/
 .claude/*
 !.claude/commands/
 !.claude/statusline-command.sh
+!.claude/skills-work/
+
+# Work config is written per machine by `just set-work`
+.config/nushell/work.nu

@@ -90,11 +90,6 @@ if ($op_env | path exists) {
     | load-env
 }
 
-$env.GITHUB_USERNAME = "omarshaarawi"
-if $nu.os-info.name == "macos" {
-    $env.SSH_AUTH_SOCK = $nu.home-dir | path join Library "Group Containers" 2BUA8C4S2C.com.1password t agent.sock
-}
-
 $env.T3CODE_TELEMETRY_ENABLED = "false"
 $env.T3CODE_OTEL_SDK_DISABLED = "true"
 $env.DO_NOT_TRACK = "1"
