@@ -11,8 +11,8 @@
   },
   {
     "file": ".config/nvim/init.lua",
-    "pattern": "_99.setup({",
-    "message": "## AI in the editor\n99 uses an AI CLI for codebase search and visual selection replacement. Press Space 9 s to try its search."
+    "pattern": "Document symbols",
+    "message": "## Navigate code\nPress Space t s to open the document outline when a language server provides symbols."
   },
   {
     "file": ".config/nvim/init.lua",

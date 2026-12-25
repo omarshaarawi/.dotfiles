@@ -89,7 +89,7 @@ def classify_bash_error(s):
         ("no such file or directory", r"no such file or directory"),
         ("permission denied",         r"permission denied|eacces"),
         ("timeout / killed",          r"timed? ?out|killed|sigterm|sigkill"),
-        ("git/jj state conflict",     r"\bjj\b.*error|not a git repo|nothing to commit|merge conflict|would be overwritten|no such revision|immutable"),
+        ("git state conflict",     r"not a git repo|nothing to commit|merge conflict|would be overwritten|no such revision|immutable"),
         ("test/build failure",        r"test.{0,10}fail|build failed|compilation error|type error|tsc |exit code [1-9]"),
         ("port already in use",       r"address already in use|eaddrinuse|port .* in use"),
         ("missing dependency/module", r"cannot find module|modulenotfounderror|no module named|unresolved import"),

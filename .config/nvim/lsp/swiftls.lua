@@ -1,5 +1,5 @@
 return {
     cmd = { "xcrun", "sourcekit-lsp" },
-    filetypes = { "swift", "objective-c", "objective-cpp" },
+    filetypes = { "swift", "objc", "objcpp" },
     root_markers = { "Package.swift", ".git" },
 }
